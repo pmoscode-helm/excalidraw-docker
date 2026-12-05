@@ -1,7 +1,9 @@
 FROM node:26 AS build
 
-# Node >= 25 images no longer ship yarn/corepack
-RUN npm install -g yarn@1.22.22
+# Node >= 25 images no longer ship corepack; install it so the pnpm version
+# pinned by "packageManager" in excalidraw/package.json is used
+ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+RUN npm install -g corepack && corepack enable
 
 WORKDIR /opt/node_app
 
@@ -9,11 +11,11 @@ COPY ./excalidraw .
 
 # do not ignore optional dependencies:
 # Error: Cannot find module @rollup/rollup-linux-x64-gnu
-RUN yarn --network-timeout 600000
+RUN pnpm install --frozen-lockfile --config.fetch-timeout=600000
 
 ARG NODE_ENV=production
 
-RUN yarn build:app:docker
+RUN pnpm build:app:docker
 
 FROM nginx:1.31-alpine
 
