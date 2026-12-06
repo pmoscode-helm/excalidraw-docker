@@ -1,16 +1,33 @@
 #!/bin/sh
 # vim:sw=4:ts=4:et
 
+# Replaces backend URLs that are hard coded into the built Excalidraw bundle.
+#
+#   APP_WS_OLD_SERVER_URL / APP_WS_NEW_SERVER_URL
+#       collaboration (websocket) server
+#   APP_BACKEND_V2_OLD_URL / APP_BACKEND_V2_NEW_URL
+#       share link storage (e.g. pmoscode/excalidraw-storage-server);
+#       only replaced if APP_BACKEND_V2_NEW_URL is set
+
 set -e
 
-FILES=$(find /usr/share/nginx/html -type f -exec grep -q "https://oss-collab.excalidraw.com" {} \; -print)
+HTML_DIR=/usr/share/nginx/html
 
-#APP_WS_OLD_SERVER_URL="https://oss-collab.excalidraw.com"
-#APP_WS_NEW_SERVER_URL="http://localhost:3002"
+replace_url() {
+    OLD="$1"
+    NEW="$2"
 
-for FILE in $FILES
-do
-  ABS_FILE=$(realpath $FILE)
-	echo "Processing $ABS_FILE"
-	sed 's#'"$APP_WS_OLD_SERVER_URL"'#'"$APP_WS_NEW_SERVER_URL"'#g' -i "$ABS_FILE"
-done
+    if [ -z "$OLD" ] || [ -z "$NEW" ] || [ "$OLD" = "$NEW" ]; then
+        return 0
+    fi
+
+    echo "Replacing '$OLD' with '$NEW'"
+    grep -rlF "$OLD" "$HTML_DIR" | while read -r FILE
+    do
+        echo "Processing $(realpath "$FILE")"
+        sed 's#'"$OLD"'#'"$NEW"'#g' -i "$FILE"
+    done
+}
+
+replace_url "$APP_WS_OLD_SERVER_URL" "$APP_WS_NEW_SERVER_URL"
+replace_url "$APP_BACKEND_V2_OLD_URL" "$APP_BACKEND_V2_NEW_URL"

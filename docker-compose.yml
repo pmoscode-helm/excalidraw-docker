@@ -8,12 +8,25 @@ services:
     networks:
       excalidraw-net:
 
+  excalidraw-storage-server:
+    image: pmoscode/excalidraw-storage-server:latest
+    container_name: excalidraw-storage-server
+    ports:
+      - "3003:8080"
+    restart: on-failure
+    networks:
+      excalidraw-net:
+    volumes:
+      - share-data:/data
+
   excalidraw:
     build:
       context: .
     container_name: excalidraw
     ports:
       - "3000:80"
+    environment:
+      APP_BACKEND_V2_NEW_URL: "http://localhost:3003/api/v2/"
     restart: on-failure
     networks:
       excalidraw-net:
@@ -25,6 +38,7 @@ services:
 
 volumes:
   notused:
+  share-data:
 
 networks:
   excalidraw-net:

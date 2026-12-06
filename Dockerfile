@@ -22,6 +22,11 @@ FROM nginx:1.31-alpine
 ENV APP_WS_OLD_SERVER_URL="https://oss-collab.excalidraw.com"
 ENV APP_WS_NEW_SERVER_URL="http://localhost:3002"
 
+# Share links: set APP_BACKEND_V2_NEW_URL (e.g. "/api/v2/") to use a self-hosted
+# pmoscode/excalidraw-storage-server instead of json.excalidraw.com
+ENV APP_BACKEND_V2_OLD_URL="https://json.excalidraw.com/api/v2/"
+ENV APP_BACKEND_V2_NEW_URL=""
+
 COPY --from=build /opt/node_app/excalidraw-app/build /usr/share/nginx/html
 
 COPY nginx-init-scripts/hack_it.sh /docker-entrypoint.d/99_hack_it.sh
