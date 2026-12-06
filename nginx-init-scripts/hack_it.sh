@@ -8,6 +8,10 @@
 #   APP_BACKEND_V2_OLD_URL / APP_BACKEND_V2_NEW_URL
 #       share link storage (e.g. pmoscode/excalidraw-storage-server);
 #       only replaced if APP_BACKEND_V2_NEW_URL is set
+#   APP_FIREBASE_STORAGE_OLD_HOST / APP_FIREBASE_STORAGE_NEW_HOST
+#       host of the file storage for images in share links and rooms
+#       (e.g. pmoscode/excalidraw-storage-server); only host[:port], the
+#       Firebase SDK always uses https; only replaced if the new host is set
 
 set -e
 
@@ -21,13 +25,18 @@ replace_url() {
         return 0
     fi
 
+    # match OLD literally and keep NEW literally in sed
+    OLD_RE=$(printf '%s' "$OLD" | sed 's/[][\\.*^$#]/\\&/g')
+    NEW_RE=$(printf '%s' "$NEW" | sed 's/[\\&#]/\\&/g')
+
     echo "Replacing '$OLD' with '$NEW'"
     grep -rlF "$OLD" "$HTML_DIR" | while read -r FILE
     do
         echo "Processing $(realpath "$FILE")"
-        sed 's#'"$OLD"'#'"$NEW"'#g' -i "$FILE"
+        sed 's#'"$OLD_RE"'#'"$NEW_RE"'#g' -i "$FILE"
     done
 }
 
 replace_url "$APP_WS_OLD_SERVER_URL" "$APP_WS_NEW_SERVER_URL"
 replace_url "$APP_BACKEND_V2_OLD_URL" "$APP_BACKEND_V2_NEW_URL"
+replace_url "$APP_FIREBASE_STORAGE_OLD_HOST" "$APP_FIREBASE_STORAGE_NEW_HOST"
