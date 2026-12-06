@@ -1,21 +1,34 @@
 FROM node:26 AS build
 
-# Node >= 25 images no longer ship corepack; install it so the pnpm version
+# Node >= 25 images no longer ship corepack; install it so the pnpm/yarn version
 # pinned by "packageManager" in excalidraw/package.json is used
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 RUN npm install -g corepack && corepack enable
+
+# yarn based tags declare "node": "18.0.0 - 22.x.x" in engines, but build fine on newer Node
+ENV YARN_IGNORE_ENGINES=true
 
 WORKDIR /opt/node_app
 
 COPY ./excalidraw .
 
-# do not ignore optional dependencies:
+# Excalidraw master uses pnpm, but release tags up to v0.18.x still use yarn 1:
+# use the package manager pinned by "packageManager" in package.json.
+# Do not ignore optional dependencies:
 # Error: Cannot find module @rollup/rollup-linux-x64-gnu
-RUN pnpm install --frozen-lockfile --config.fetch-timeout=600000
+RUN if grep -q '"packageManager": *"pnpm@' package.json; then \
+        pnpm install --frozen-lockfile --config.fetch-timeout=600000; \
+    else \
+        yarn install --frozen-lockfile --network-timeout 600000; \
+    fi
 
 ARG NODE_ENV=production
 
-RUN pnpm build:app:docker
+RUN if grep -q '"packageManager": *"pnpm@' package.json; then \
+        pnpm build:app:docker; \
+    else \
+        yarn build:app:docker; \
+    fi
 
 FROM nginx:1.31-alpine
 
