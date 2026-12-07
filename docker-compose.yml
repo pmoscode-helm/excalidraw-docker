@@ -27,6 +27,8 @@ services:
       - "3000:80"
     environment:
       APP_BACKEND_V2_NEW_URL: "http://localhost:3003/api/v2/"
+      # collaboration rooms on the storage server instead of Firestore (storage server 1.2.0 or later)
+      APP_ROOM_STORAGE_URL: "http://localhost:3003/api/v2/rooms/"
       # images in share links need HTTPS (Firebase SDK), e.g. behind a reverse proxy:
       # APP_FIREBASE_STORAGE_NEW_HOST: "excalidraw.example.com"
     restart: on-failure
