@@ -19,6 +19,14 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
+      - name: Check room storage patch on the last yarn release
+        # the image is built from the submodule commit only; make sure the
+        # patch also fits the release tags that build-images.sh uses
+        run: |
+          git -C excalidraw fetch --quiet origin refs/tags/v0.18.1:refs/tags/v0.18.1
+          git -C excalidraw show v0.18.1:excalidraw-app/data/firebase.ts > /tmp/firebase-v0.18.1.ts
+          node patches/room-storage.mjs /tmp/firebase-v0.18.1.ts
+
       - name: Build Docker image
         run: |
           echo "🐳 Building Docker image for test..."
@@ -39,6 +47,9 @@ jobs:
           
           echo "‼️Run healthcheck"
           docker exec wrapper-test wget http://localhost
+
+          echo "🔍 Room storage placeholder is in the bundle"
+          docker exec wrapper-test grep -rqF "__EXCALIDRAW_ROOM_STORAGE_URL__" /usr/share/nginx/html/assets
           
           echo "🧹 Cleanup..."
           docker stop wrapper-test || true

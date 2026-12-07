@@ -12,6 +12,9 @@
 #       host of the file storage for images in share links and rooms
 #       (e.g. pmoscode/excalidraw-storage-server); only host[:port], the
 #       Firebase SDK always uses https; only replaced if the new host is set
+#   APP_ROOM_STORAGE_PLACEHOLDER / APP_ROOM_STORAGE_URL
+#       storage for scenes of collaboration rooms (e.g. "/api/v2/rooms/" on
+#       pmoscode/excalidraw-storage-server); unset keeps Firestore
 
 set -e
 
@@ -40,3 +43,4 @@ replace_url() {
 replace_url "$APP_WS_OLD_SERVER_URL" "$APP_WS_NEW_SERVER_URL"
 replace_url "$APP_BACKEND_V2_OLD_URL" "$APP_BACKEND_V2_NEW_URL"
 replace_url "$APP_FIREBASE_STORAGE_OLD_HOST" "$APP_FIREBASE_STORAGE_NEW_HOST"
+replace_url "$APP_ROOM_STORAGE_PLACEHOLDER" "$APP_ROOM_STORAGE_URL"

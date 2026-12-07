@@ -22,6 +22,11 @@ RUN if grep -q '"packageManager": *"pnpm@' package.json; then \
         yarn install --frozen-lockfile --network-timeout 600000; \
     fi
 
+# Collaboration rooms on a self-hosted storage server instead of Firestore
+# (APP_ROOM_STORAGE_URL below); fails the build if firebase.ts changed upstream
+COPY patches /opt/patches
+RUN node /opt/patches/room-storage.mjs excalidraw-app/data/firebase.ts
+
 ARG NODE_ENV=production
 
 RUN if grep -q '"packageManager": *"pnpm@' package.json; then \
@@ -44,6 +49,11 @@ ENV APP_BACKEND_V2_NEW_URL=""
 # to use pmoscode/excalidraw-storage-server instead of Firebase Storage
 ENV APP_FIREBASE_STORAGE_OLD_HOST="firebasestorage.googleapis.com"
 ENV APP_FIREBASE_STORAGE_NEW_HOST=""
+
+# Scenes of collaboration rooms: set APP_ROOM_STORAGE_URL (e.g. "/api/v2/rooms/")
+# to store them on pmoscode/excalidraw-storage-server instead of Firestore
+ENV APP_ROOM_STORAGE_PLACEHOLDER="__EXCALIDRAW_ROOM_STORAGE_URL__"
+ENV APP_ROOM_STORAGE_URL=""
 
 COPY --from=build /opt/node_app/excalidraw-app/build /usr/share/nginx/html
 
