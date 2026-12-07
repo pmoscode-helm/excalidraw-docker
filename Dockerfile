@@ -40,6 +40,11 @@ ENV APP_WS_NEW_SERVER_URL="http://localhost:3002"
 ENV APP_BACKEND_V2_OLD_URL="https://json.excalidraw.com/api/v2/"
 ENV APP_BACKEND_V2_NEW_URL=""
 
+# Images in share links and rooms: set APP_FIREBASE_STORAGE_NEW_HOST (host[:port], https only)
+# to use pmoscode/excalidraw-storage-server instead of Firebase Storage
+ENV APP_FIREBASE_STORAGE_OLD_HOST="firebasestorage.googleapis.com"
+ENV APP_FIREBASE_STORAGE_NEW_HOST=""
+
 COPY --from=build /opt/node_app/excalidraw-app/build /usr/share/nginx/html
 
 COPY nginx-init-scripts/hack_it.sh /docker-entrypoint.d/99_hack_it.sh
